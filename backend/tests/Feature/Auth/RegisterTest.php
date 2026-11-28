@@ -2,15 +2,13 @@
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Enums\Role;
-use App\Exceptions\RegistrationDisabled;
-use App\Http\Middleware\EnsureRegistrationEnabled;
 use App\Models\Member;
 use App\Models\User;
 use App\Models\Workspace;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\Response;
+
+use function Pest\Laravel\postJson;
 
 beforeEach(function () {
     // Password validation calls the Pwned Passwords API; fake it to keep tests offline and deterministic.
@@ -58,9 +56,13 @@ it('rejects an email already taken with different casing', function () {
 it('blocks registration before validation when signups are disabled', function () {
     config()->set('flowsync.registration_enabled', false);
 
-    // Call the middleware directly because this test does not go through an HTTP route.
-    expect(fn () => app(EnsureRegistrationEnabled::class)->handle(
-        Request::create('/api/v1/auth/register', 'POST'),
-        fn () => new Response,
-    ))->toThrow(RegistrationDisabled::class);
+    postJson('api/v1/auth/register', [
+        'name' => 'Sam Rivera',
+        'email' => 'sam@acme.test',
+        'password' => 'short',
+        'password_confirmation' => 'short',
+    ])->assertForbidden()
+        ->assertJsonPath('error.code', 'registration_disabled');
+
+    expect(User::count())->toBe(0);
 });
