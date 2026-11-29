@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Auth\ProfileController;
 use App\Http\Controllers\Auth\MeController;
 use App\Http\Middleware\EnsureRegistrationEnabled;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,7 @@ Route::post('login', [AuthenticatedSessionController::class, 'store'])->middlewa
 Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth:sanctum');
 
 Route::get('me', MeController::class)->middleware('auth:sanctum');
+Route::patch('me', [ProfileController::class, 'update'])->middleware('auth:sanctum');
 
 Route::post('register', [RegisteredUserController::class, 'store'])
     ->middleware([EnsureRegistrationEnabled::class, 'guest:web', 'throttle:auth-mail']);
