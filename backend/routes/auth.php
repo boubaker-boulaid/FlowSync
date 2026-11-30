@@ -30,8 +30,10 @@ Route::post('reset-password', [NewPasswordController::class, 'store'])
 Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
     ->middleware(['auth:sanctum', 'throttle:auth-mail']);
 
+// The name is required: the verification mail builds its signed link from it.
 Route::get('email/verify/{id}/{hash}', VerifyEmailController::class)
-    ->middleware(['auth:sanctum', 'signed']);
+    ->middleware(['auth:sanctum', 'signed'])
+    ->name('verification.verify');
 
 Route::put('password', [PasswordController::class, 'update'])
     ->middleware('auth:sanctum');
