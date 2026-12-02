@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
 use App\Models\Concerns\HasUppercaseUlids;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,7 +27,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasUppercaseUlids, Notifiable;
@@ -52,7 +51,7 @@ class User extends Authenticatable
      */
     public function workspaces(): BelongsToMany
     {
-        return $$this->belongsToMany(Workspace::class, 'workspace_user')->using(Member::class);
+        return $this->belongsToMany(Workspace::class, 'workspace_user')->using(Member::class);
     }
 
     /**

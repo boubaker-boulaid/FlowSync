@@ -3,6 +3,7 @@
 use App\Exceptions\DefinitionInvalid;
 use App\Exceptions\DemoLimitReached;
 use App\Exceptions\InvalidState;
+use App\Exceptions\RegistrationDisabled;
 use App\Exceptions\RevisionConflict;
 use App\Http\ApiError;
 use App\Http\Middleware\AssignRequestId;
@@ -74,6 +75,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof DemoLimitReached => ApiError::response(429, 'demo_limit_reached', $e->getMessage(), [], [
                     'Retry-After' => $e->retryAfter,
                 ]),
+
+                $e instanceof RegistrationDisabled => ApiError::response(403, 'registration_disabled', $e->getMessage()),
 
                 // Fixed messages: getMessage() on a converted ModelNotFoundException
                 // would leak model class names and IDs. getHeaders() keeps
