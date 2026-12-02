@@ -66,3 +66,20 @@ it('blocks registration before validation when signups are disabled', function (
 
     expect(User::count())->toBe(0);
 });
+
+it('rate limits registration to three requests per minute per email', function () {
+    // The limiter runs before validation, so invalid requests still count toward the limit.
+    foreach (range(1, 3) as $_) {
+        postJson('api/v1/auth/register', ['email' => 'same@acme.test'])
+            ->assertUnprocessable();
+    }
+
+    postJson('api/v1/auth/register', ['email' => 'same@acme.test'])
+        ->assertStatus(429)
+        ->assertHeader('Retry-After')
+        ->assertJsonStructure(['error' => ['code'], 'meta' => ['request_id']]);
+
+    // The bucket key includes the email, so another email from the same IP is not throttled.
+    postJson('api/v1/auth/register', ['email' => 'other@acme.test'])
+        ->assertUnprocessable();
+});
