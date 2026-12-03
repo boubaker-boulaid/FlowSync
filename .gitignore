@@ -14,3 +14,7 @@
 # Agent local configuration
 /GEMINI.md
 
+
+# Claude Code skills and generated handbook (kept local)
+/.claude/
+/ENGINEERING_HANDBOOK.html
