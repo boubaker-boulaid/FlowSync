@@ -7,6 +7,7 @@ use App\Exceptions\RegistrationDisabled;
 use App\Exceptions\RevisionConflict;
 use App\Http\ApiError;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\EnsureWorkspaceMember;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
@@ -36,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->api(prepend: [ForceJsonResponse::class]);
         $middleware->statefulApi();
+        $middleware->alias([
+            'workspace.member' => EnsureWorkspaceMember::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
