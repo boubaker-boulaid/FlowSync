@@ -2,11 +2,13 @@
 
 use App\Exceptions\DefinitionInvalid;
 use App\Exceptions\DemoLimitReached;
+use App\Exceptions\EmailNotVerified;
 use App\Exceptions\InvalidState;
 use App\Exceptions\RegistrationDisabled;
 use App\Exceptions\RevisionConflict;
 use App\Http\ApiError;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureWorkspaceMember;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\SecurityHeaders;
@@ -38,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [ForceJsonResponse::class]);
         $middleware->statefulApi();
         $middleware->alias([
+            'verified' => EnsureEmailIsVerified::class,
             'workspace.member' => EnsureWorkspaceMember::class,
         ]);
     })
@@ -79,6 +82,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof DemoLimitReached => ApiError::response(429, 'demo_limit_reached', $e->getMessage(), [], [
                     'Retry-After' => $e->retryAfter,
                 ]),
+
+                $e instanceof EmailNotVerified => ApiError::response(403, 'email_not_verified', $e->getMessage()),
 
                 $e instanceof RegistrationDisabled => ApiError::response(403, 'registration_disabled', $e->getMessage()),
 
