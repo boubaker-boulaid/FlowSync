@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property-read Carbon|null $deleted_at
  * @property-read Carbon|null $created_at
  * @property-read Carbon|null $updated_at
+ * @property-read Member $pivot
  */
 class Workspace extends Model
 {
