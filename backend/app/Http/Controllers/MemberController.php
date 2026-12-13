@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Role;
+use App\Http\Resources\MemberResource;
+use App\Models\Member;
+use App\Models\Workspace;
+use App\Support\ListQuery;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+class MemberController extends Controller
+{
+    /**
+     * List the Members of a Workspace.
+     */
+    public function index(Request $request, Workspace $workspace): AnonymousResourceCollection
+    {
+        Gate::authorize('view', $workspace);
+
+        $list = new ListQuery($request, ['role', 'search'], [
+            'name' => 'users.name',
+            'created_at' => 'workspace_user.created_at',
+        ]);
+
+        $query = Member::query()
+            ->join('users', 'users.id', '=', 'workspace_user.user_id')
+            ->where('workspace_user.workspace_id', $workspace->id)
+            ->select('workspace_user.*')
+            ->with('user');
+
+        if ($roleFilter = $list->filter('role')) {
+            $query->whereIn('workspace_user.role', $this->roles($roleFilter));
+        }
+
+        if ($search = $list->filter('search')) {
+            // Escape LIKE wildcards so a search for "100%" stays a prefix match.
+            $prefix = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+
+            $query->where(function (Builder $query) use ($prefix): void {
+                $query->where('users.name', 'like', $prefix)
+                    ->orWhere('users.email', 'like', $prefix);
+            });
+        }
+
+        $sort = $list->sort('name');
+
+        $members = $query
+            ->orderBy($sort['column'], $sort['direction'])
+            ->orderBy('workspace_user.id')
+            ->paginate($list->perPage());
+
+        // Paginated collections skip ApiResource::with(), so add the request ID here.
+        return MemberResource::collection($members)->additional([
+            'meta' => [
+                'request_id' => Context::get('request_id'),
+            ],
+        ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function roles(string $value): array
+    {
+        $roles = array_map('trim', explode(',', $value));
+        $allowed = array_column(Role::cases(), 'value');
+
+        if (array_diff($roles, $allowed) !== []) {
+            throw ValidationException::withMessages([
+                'filter.role' => ['The role filter contains an unknown role.'],
+            ]);
+        }
+
+        return $roles;
+    }
+}

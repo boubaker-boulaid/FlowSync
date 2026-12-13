@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,5 +13,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         // Nested models are looked up through the workspace, so another tenant's ID returns 404
         Route::get('/', [WorkspaceController::class, 'show']);
         Route::patch('/', [WorkspaceController::class, 'update']);
+        Route::get('members', [MemberController::class, 'index']);
     });
 });
