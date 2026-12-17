@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Enums\Role;
+use App\Exceptions\InvalidState;
+use App\Http\Requests\Member\UpdateMemberRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
 use App\Models\Workspace;
+use App\Services\AuditLogger;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -78,5 +83,36 @@ class MemberController extends Controller
         }
 
         return $roles;
+    }
+
+    public function update(Workspace $workspace, Member $member, UpdateMemberRequest $request): MemberResource
+    {
+        // check if the user is allowed to update the workspace (throws 403 if not allowed)
+        Gate::authorize('update', $workspace);
+
+        $validated = $request->validated();
+
+        $updatedMember = DB::transaction(function () use ($member, $validated) {
+            // Re-read under a lock: an ownership transfer may have promoted this Member
+            // after the route loaded it, and demoting them would leave no owner.
+            $member = Member::whereKey($member->id)->lockForUpdate()->firstOrFail();
+
+            if ($member->role === Role::Owner) {
+                throw new InvalidState('owner', ['admin', 'builder', 'operator', 'viewer'], 'The owner cannot be re-roled. Transfer ownership first.');
+            }
+
+            $oldRole = $member->role;
+            $member->update($validated);
+
+            AuditLogger::record(AuditAction::MemberRoleChanged->value, 'member', $member->id, [
+                'user_id' => $member->user_id,
+                'from' => $oldRole,
+                'to' => $validated['role'],
+            ]);
+
+            return $member;
+        });
+
+        return new MemberResource($updatedMember);
     }
 }
