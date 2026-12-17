@@ -14,6 +14,8 @@ use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -114,5 +116,40 @@ class MemberController extends Controller
         });
 
         return new MemberResource($updatedMember);
+    }
+
+    public function destroy(Workspace $workspace, Member $member): Response
+    {
+        $isSelf = $member->user_id === Auth::id();
+
+        // Leaving needs no permission; removing someone else does.
+        if (! $isSelf) {
+            Gate::authorize('update', $workspace);
+        }
+
+        return DB::transaction(function () use ($member, $isSelf) {
+            // Re-read under a lock: an ownership transfer may have promoted this Member
+            // after the route loaded it, and removing them would leave no owner.
+            $member = Member::whereKey($member->id)->lockForUpdate()->firstOrFail();
+
+            if ($member->role === Role::Owner) {
+                $message = $isSelf
+                    ? 'The owner cannot leave the workspace. Transfer ownership first.'
+                    : 'The owner cannot be removed. Transfer ownership first.';
+
+                throw new InvalidState('owner', ['admin', 'builder', 'operator', 'viewer'], $message);
+            }
+
+            // The audit row keeps a snapshot, because the membership is gone afterwards.
+            AuditLogger::record(AuditAction::MemberRemoved->value, 'member', $member->id, [
+                'user_id' => $member->user_id,
+                'user_name' => $member->user->name,
+                'role' => $member->role,
+                'self' => $isSelf,
+            ]);
+            $member->delete();
+
+            return response()->noContent();
+        });
     }
 }

@@ -15,5 +15,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::patch('/', [WorkspaceController::class, 'update']);
         Route::get('members', [MemberController::class, 'index']);
         Route::patch('members/{member}', [MemberController::class, 'update']);
+        Route::delete('members/{member}', [MemberController::class, 'destroy']);
     });
 });
