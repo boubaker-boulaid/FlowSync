@@ -21,4 +21,9 @@ class WorkspacePolicy
     {
         return $this->allows(Permission::Admin);
     }
+
+    public function transferOwnership(User $user, Workspace $workspace): bool
+    {
+        return $this->allows(Permission::Owner);
+    }
 }

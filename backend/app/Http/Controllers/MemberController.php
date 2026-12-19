@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\TransferOwnership;
 use App\Enums\AuditAction;
 use App\Enums\Role;
 use App\Exceptions\InvalidState;
+use App\Http\Requests\Member\TransferOwnershipRequest;
 use App\Http\Requests\Member\UpdateMemberRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
 use App\Models\Workspace;
 use App\Services\AuditLogger;
+use App\Support\CurrentMember;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -151,5 +154,17 @@ class MemberController extends Controller
 
             return response()->noContent();
         });
+    }
+
+    public function transferOwnership(Workspace $workspace, TransferOwnershipRequest $request, TransferOwnership $transferOwnership): AnonymousResourceCollection
+    {
+        // The permission check lives in the Form Request, so it runs before validation.
+        $currentOwner = app(CurrentMember::class)->member();
+        // Scoped to the workspace, so another tenant's Member can never be picked.
+        $target = $workspace->members()->whereKey($request->validated('member_id'))->firstOrFail();
+
+        $transferOwnership->handle($workspace, $currentOwner, $target);
+
+        return $this->index($request, $workspace);
     }
 }
