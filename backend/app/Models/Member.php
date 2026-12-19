@@ -8,9 +8,15 @@ use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
 
 /**
  * @property Role $role
+ * @property-read string $id
+ * @property-read string $workspace_id
+ * @property-read string $user_id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
  */
 class Member extends Pivot
 {
@@ -25,6 +31,8 @@ class Member extends Pivot
         'workspace_id',
         'user_id',
         'role',
+        'created_at',
+        'updated_at',
     ];
 
     /**
