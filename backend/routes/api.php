@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
@@ -13,9 +14,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         // Nested models are looked up through the workspace (scopeBindings), so another tenant's ID returns 404
         Route::get('/', [WorkspaceController::class, 'show']);
         Route::patch('/', [WorkspaceController::class, 'update']);
+
         Route::get('members', [MemberController::class, 'index']);
         Route::patch('members/{member}', [MemberController::class, 'update']);
         Route::delete('members/{member}', [MemberController::class, 'destroy']);
         Route::post('transfer-ownership', [MemberController::class, 'transferOwnership']);
+
+        Route::post('/invitations', [InvitationController::class, 'store']);
     });
 });
