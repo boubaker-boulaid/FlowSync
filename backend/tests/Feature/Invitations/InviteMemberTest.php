@@ -199,3 +199,28 @@ it('records member.invited in the audit log without the token', function () {
     expect(json_decode((string) $metadata, true))->toEqual(['email' => $email, 'role' => Role::Operator->value]) // MySQL JSON reorders keys
         ->and((string) $metadata)->not->toContain(queuedToken());
 });
+
+it('returns the invitation without its token on invite', function () {
+    $admin = Member::factory()->admin()->create();
+    $email = 'testemail@gmail.com';
+
+    $response = invite($admin, $email, Role::Operator->value)->assertCreated()
+        ->assertJsonStructure([
+            'data' => [
+                'id',
+                'email',
+                'role',
+                'status',
+                'expires_at',
+                'created_at',
+            ],
+            'meta' => [
+                'request_id',
+            ],
+        ])->assertJsonPath('data.status', 'pending');
+
+    expect($response['data'])->not->toHaveKeys([
+        'token', 'token_hash', 'accepted_user_id', 'invited_by_user_id',
+    ]);
+
+});
