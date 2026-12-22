@@ -25,7 +25,13 @@ function testInvitationResource(array $invitationResource, Invitation $invitatio
         'email' => $invitation->email,
         'role' => $invitation->role,
         'status' => $status,
+        'invited_by' => [
+            'id' => $invitation->inviter->id,
+            'name' => $invitation->inviter->name,
+        ],
         'expires_at' => $invitation->expires_at->copy()->utc()->format('Y-m-d\TH:i:s.v\Z'),
+        'accepted_at' => $invitation->accepted_at?->copy()->utc()->format('Y-m-d\TH:i:s.v\Z'),
+        'revoked_at' => $invitation->revoked_at?->copy()->utc()->format('Y-m-d\TH:i:s.v\Z'),
         'created_at' => $invitation->created_at->copy()->utc()->format('Y-m-d\TH:i:s.v\Z'),
     ]);
 }

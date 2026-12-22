@@ -20,6 +20,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::delete('members/{member}', [MemberController::class, 'destroy']);
         Route::post('transfer-ownership', [MemberController::class, 'transferOwnership']);
 
-        Route::post('/invitations', [InvitationController::class, 'store']);
+        Route::get('invitations', [InvitationController::class, 'index']);
+        Route::post('invitations', [InvitationController::class, 'store']);
+        Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy']);
     });
 });

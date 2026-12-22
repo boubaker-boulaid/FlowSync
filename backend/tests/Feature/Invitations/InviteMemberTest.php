@@ -211,7 +211,10 @@ it('returns the invitation without its token on invite', function () {
                 'email',
                 'role',
                 'status',
+                'invited_by' => ['id', 'name'],
                 'expires_at',
+                'accepted_at',
+                'revoked_at',
                 'created_at',
             ],
             'meta' => [
