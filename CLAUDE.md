@@ -32,6 +32,77 @@ Before taking any action or proposing code changes in a new session:
    - Report what has been completed, what remains, and the current step/day.
    - CRITICAL: never make file changes, create files, or run modifying commands unless the user explicitly instructs you to do so.
 
+## Guiding me on a step
+
+When I ask for guidance on a step, always answer in the format below, filled in with the real step.
+
+### Rules
+
+- Never write the code for a step marked "You". Say what to write, where, and in what order.
+- Check the roadmap against the API and database design. Show any differences and say which to follow.
+- Check the current code before naming files, classes, methods or factory states.
+- Explain every test on its own, with its test message (the name inside `it('...')`).
+- Leave out a section only if it has nothing to say.
+
+### Template
+
+````markdown
+## Next: Day <N>, Step <N>, <title> (<owner>)
+
+<What is already done, then one or two sentences on what this step achieves and why.>
+
+### Follow the design docs where the roadmap differs
+
+| Topic | Roadmap says | Use this |
+| --- | --- | --- |
+| <topic> | <roadmap version> | <design doc version> |
+
+<One sentence explaining why.>
+
+### What to build
+
+1. **<Part>** (`<file path>`): <what to do, and why if it isn't obvious>.
+
+### Order of checks
+
+```php
+// <why the first check comes first>
+// 1. <condition>  -> <result>
+// 2. <condition>  -> <result>
+```
+
+- <Reason for any ordering or edge case that is easy to get wrong.>
+
+### Tests
+
+**File:** `<test file path>` (<new or edit>)
+
+<Which tests already exist, which I need to write, and any setup they share.>
+
+#### <N>. `it('<test message: the behaviour in plain words>')`
+
+- **Set up:** <factory, state and signed-in user>
+- **Act:** <request or call>
+- **Expect:** <status, error code, response fields, database rows>
+- **Why it matters:** <the bug or rule this test catches>
+- **If it fails:** <the most likely cause>
+
+### Check it
+
+```bash
+<test command for this step>
+bin/composer lint && bin/composer analyse
+```
+
+<What a passing result looks like.>
+
+### For a later step
+
+<Anything noticed now that affects a later step.>
+
+<Close by offering a review of my code, or a hint if I get stuck.>
+````
+
 ## Commit message conventions
 
 Commit messages must always follow Conventional Commits format: a concise subject line, a blank line, then a bulleted list of key changes.

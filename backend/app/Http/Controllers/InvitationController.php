@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Actions\InviteMember;
 use App\Enums\AuditAction;
 use App\Exceptions\InvalidState;
+use App\Exceptions\InvitationExpired;
 use App\Http\Requests\Invitation\StoreInvitationRequest;
+use App\Http\Resources\InvitationPreviewResource;
 use App\Http\Resources\InvitationResource;
 use App\Models\Invitation;
 use App\Models\Workspace;
@@ -125,5 +127,23 @@ class InvitationController extends Controller
             'expired' => $query->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '<=', now()),
             default => $query->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now()),
         };
+    }
+
+    public function preview(string $token): InvitationPreviewResource
+    {
+        $invitation = Invitation::where('token_hash', hash('sha256', $token))->firstOrFail();
+
+        abort_if($invitation->revoked_at !== null, 404);
+        abort_unless(Workspace::whereKey($invitation->workspace_id)->exists(), 404);
+
+        if ($invitation->accepted_at !== null) {
+            throw new InvalidState('accepted', ['pending']);
+        }
+
+        if ($invitation->expires_at->isPast()) {
+            throw new InvitationExpired;
+        }
+
+        return InvitationPreviewResource::make($invitation);
     }
 }

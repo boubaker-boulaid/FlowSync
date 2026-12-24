@@ -4,6 +4,7 @@ use App\Exceptions\DefinitionInvalid;
 use App\Exceptions\DemoLimitReached;
 use App\Exceptions\EmailNotVerified;
 use App\Exceptions\InvalidState;
+use App\Exceptions\InvitationExpired;
 use App\Exceptions\RegistrationDisabled;
 use App\Exceptions\RevisionConflict;
 use App\Http\ApiError;
@@ -86,6 +87,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof EmailNotVerified => ApiError::response(403, 'email_not_verified', $e->getMessage()),
 
                 $e instanceof RegistrationDisabled => ApiError::response(403, 'registration_disabled', $e->getMessage()),
+
+                $e instanceof InvitationExpired => ApiError::response(410, 'invitation_expired', $e->getMessage()),
 
                 // Fixed messages: getMessage() on a converted ModelNotFoundException
                 // would leak model class names and IDs. getHeaders() keeps
