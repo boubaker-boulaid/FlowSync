@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\AcceptInvitation;
 use App\Actions\InviteMember;
 use App\Enums\AuditAction;
 use App\Exceptions\InvalidState;
 use App\Exceptions\InvitationExpired;
 use App\Http\Requests\Invitation\StoreInvitationRequest;
+use App\Http\Resources\AcceptedInvitationResource;
 use App\Http\Resources\InvitationPreviewResource;
 use App\Http\Resources\InvitationResource;
 use App\Models\Invitation;
@@ -145,5 +147,12 @@ class InvitationController extends Controller
         }
 
         return InvitationPreviewResource::make($invitation);
+    }
+
+    public function accept(string $token, Request $request, AcceptInvitation $acceptInvitation): JsonResponse
+    {
+        $member = $acceptInvitation->handle($token, $request->user());
+
+        return AcceptedInvitationResource::make($member)->response()->setStatusCode(200);
     }
 }

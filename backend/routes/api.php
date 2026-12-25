@@ -24,6 +24,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('invitations', [InvitationController::class, 'store']);
         Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy']);
     });
+
+    Route::post('invitations/{token}/accept', [InvitationController::class, 'accept'])->middleware('verified');
 });
 
 Route::get('invitations/{token}', [InvitationController::class, 'preview'])->middleware('throttle:api');

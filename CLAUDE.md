@@ -49,7 +49,19 @@ When I ask for guidance on a step, always answer in the format below, filled in 
 ````markdown
 ## Next: Day <N>, Step <N>, <title> (<owner>)
 
-<What is already done, then one or two sentences on what this step achieves and why.>
+### The whole step, explained
+
+<In plain words: what is already done, what is still missing, and why this step matters.>
+
+<A numbered list of what happens from start to finish once the step is built, then one line naming the parts to build.>
+
+### User story
+
+**As** <who; for a step with no direct user, whoever benefits, such as a workspace admin or a developer>,
+**I want** <what>,
+**so that** <why>.
+
+**Example:** <a short story with real names, showing the success case and one refusal.>
 
 ### Follow the design docs where the roadmap differs
 
