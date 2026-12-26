@@ -26,4 +26,9 @@ class WorkspacePolicy
     {
         return $this->allows(Permission::Owner);
     }
+
+    public function invite(User $user, Workspace $workspace): bool
+    {
+        return $this->allows(Permission::Admin);
+    }
 }
