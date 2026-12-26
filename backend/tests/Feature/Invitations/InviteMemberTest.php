@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Mail\InvitationMail;
 use App\Models\Invitation;
 use App\Models\Member;
+use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -61,7 +62,8 @@ it('creates a pending invitation and queues the mail', function () {
         'invited_by_user_id' => $admin->user_id,
     ]);
 
-    Mail::assertQueued(InvitationMail::class, fn (InvitationMail $mail) => $mail->hasTo($email));
+    // Only demo Workspaces use the log mailer; everyone else must get a real email.
+    Mail::assertQueued(InvitationMail::class, fn (InvitationMail $mail) => $mail->hasTo($email) && $mail->mailer !== 'log');
 });
 
 it('stores only the hash of the token', function () {
@@ -226,4 +228,18 @@ it('returns the invitation without its token on invite', function () {
         'token', 'token_hash', 'accepted_user_id', 'invited_by_user_id',
     ]);
 
+});
+
+it('sends a demo workspace invitation to the log mailer', function () {
+    $workspace = Workspace::factory()->create([
+        'demo_expires_at' => now()->addDay(),
+    ]);
+    $admin = Member::factory()->admin()->create([
+        'workspace_id' => $workspace->id,
+    ]);
+    $email = 'testmail@gmail.com';
+
+    invite($admin, $email, Role::Builder->value)->assertCreated();
+
+    Mail::assertQueued(InvitationMail::class, fn (InvitationMail $mail) => $mail->mailer === 'log');
 });

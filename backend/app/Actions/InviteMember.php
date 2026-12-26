@@ -49,8 +49,13 @@ class InviteMember
                 'role' => $role,
             ]);
 
-            DB::afterCommit(function () use ($email, $invitation, $token) {
-                Mail::to($email)->queue(new InvitationMail($invitation, $token));
+            DB::afterCommit(function () use ($email, $invitation, $token, $workspace) {
+                if ($workspace->demo_expires_at !== null) {
+                    // Demo invitations are only logged, so the public demo can't be used to send spam
+                    Mail::mailer('log')->to($email)->queue(new InvitationMail($invitation, $token));
+                } else {
+                    Mail::to($email)->queue(new InvitationMail($invitation, $token));
+                }
             });
 
             return $invitation;
